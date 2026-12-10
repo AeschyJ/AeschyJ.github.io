@@ -3,6 +3,13 @@
 本專案的所有重要變更均將記錄於此檔案中。  
 本更新日誌嚴格遵循 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.0.0/) 格式，並採用 [語意化版本 (Semantic Versioning)](https://semver.org/lang/zh-TW/) 規範。
 
+## [Unreleased]
+
+### Changed
+- **啟動器 `pwsh.exe` 靜態路徑探測 (`run.bat`)**：改以 `if exist` 依序檢查 `%ProgramFiles%\PowerShell\7\pwsh.exe` 與 `%LOCALAPPDATA%\Microsoft\WindowsApps\pwsh.exe`（0ms 路徑判定），並於退出碼為 `9009` 或 `9020` 時退回 `powershell.exe` 執行。
+
+---
+
 ## [3.2.2] - 2026-11-24
 
 ### Changed
