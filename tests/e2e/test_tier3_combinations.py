@@ -180,7 +180,33 @@ class TestTier3Combinations(unittest.TestCase):
         # All sections have IDs
         sections = self.dom.query_selector_all(".snap-section")
         sec_ids = [s.get_attribute("id") for s in sections]
-        self.assertEqual(sec_ids, oracle.EXPECTED_SECTIONS, "C6-3: All 6 section IDs align with SPA layout")
+        self.assertEqual(sec_ids, oracle.EXPECTED_SECTIONS, "C6-3: All 7 section IDs align with SPA layout")
+
+    # =========================================================================
+    # Combination 7: Music Material Switch + Lyrics Overlay + Section Snap [M6]
+    # =========================================================================
+    @tier(3)
+    @milestone("M6")
+    def test_c07_music_stage_and_hud_scroll(self):
+        """C7: Switch music material and open lyrics, scroll to #hero, then return to #music."""
+        self._check_milestone("M6")
+        sim = DOMStateSimulator(self.dom)
+
+        res = sim.scroll_to_section("music")
+        self.assertEqual(res["active_pills"][0].get_attribute("href"), "#music", "C7-1: Pill #music active")
+
+        sim.switch_music_material("mica")
+        sim.toggle_music_lyrics(True)
+
+        res_hero = sim.scroll_to_section("hero")
+        self.assertEqual(len(res_hero["active_pills"]), 0, "C7-2: Zero pills active at #hero")
+
+        res_back = sim.scroll_to_section("music")
+        self.assertEqual(res_back["active_pills"][0].get_attribute("href"), "#music", "C7-3: Pill #music restored")
+        overlay = self.dom.get_element_by_id("music-lyrics-overlay")
+        self.assertNotEqual(overlay.style.get("display"), "none", "C7-4: Lyrics overlay state preserved")
+        btn_mica = self.dom.get_element_by_id("music-mat-mica")
+        self.assertIn("bg-white/15", btn_mica.attrs.get("class", ""), "C7-5: Mica active class retained")
 
 
 if __name__ == "__main__":

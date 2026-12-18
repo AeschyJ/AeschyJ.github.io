@@ -1,6 +1,6 @@
 // Central Portal Hub - Dedicated Service Worker
 // Cache Name Scope: hub-portal-cache-* (Guaranteed not to clash with subproject caches)
-const CACHE_NAME = 'hub-portal-cache-v3.2';
+const CACHE_NAME = 'hub-portal-cache-v3.3';
 
 const PORTAL_ASSETS = [
   './',
@@ -65,7 +65,7 @@ self.addEventListener('fetch', (event) => {
 
   // If request is for sub-apps (e.g., /cyber-routine/, /osaka/, /showcase/), let sub-apps' SW or network handle
   const url = new URL(request.url);
-  const isSubApp = ['/cyber-routine/', '/osaka/', '/showcase/', '/ticket-bot/', '/lab/'].some(
+  const isSubApp = ['/cyber-routine/', '/osaka/', '/showcase/', '/musicdlplayer/', '/ticket-bot/', '/lab/'].some(
     subPath => url.pathname.includes(subPath)
   );
 

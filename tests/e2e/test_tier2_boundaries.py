@@ -138,10 +138,10 @@ class TestTier2Boundaries(unittest.TestCase):
         res_exp = sim.scroll_to_section("exp")
         self.assertEqual(len(res_exp["active_pills"]), 1, "B3-2: Exactly one pill active at #exp")
 
-        # Boundary 3: At #ai (last section), exactly 1 pill is active
-        res_ai = sim.scroll_to_section("ai")
-        self.assertEqual(len(res_ai["active_pills"]), 1, "B3-3: Exactly one pill active at #ai")
-        self.assertEqual(res_ai["active_pills"][0].get_attribute("href"), "#ai", "B3-4: Active pill is #ai")
+        # Boundary 3: At #music (last section), exactly 1 pill is active
+        res_music = sim.scroll_to_section("music")
+        self.assertEqual(len(res_music["active_pills"]), 1, "B3-3: Exactly one pill active at #music")
+        self.assertEqual(res_music["active_pills"][0].get_attribute("href"), "#music", "B3-4: Active pill is #music")
 
         # Boundary 5: Right snap dot matches active section
         active_dots = [d for d in self.dom.query_selector_all(".snap-dot") if "w-1.5 h-6" in d.attrs.get("class", "")]
@@ -235,6 +235,35 @@ class TestTier2Boundaries(unittest.TestCase):
         # Check port 8000 is absent
         self.assertNotIn("localhost:8000", text, "B6-4: Port 8000 absent in entrypoint script")
         self.assertNotIn("127.0.0.1:8000", text, "B6-5: Port 8000 absent in entrypoint script")
+
+    # =========================================================================
+    # Boundary 7: Music Stage Material Cycling & Lyrics Overlay Boundaries [M6]
+    # =========================================================================
+    @tier(2)
+    @milestone("M6")
+    def test_b07_music_material_and_lyrics_boundaries(self):
+        """B7: Cyclic blur -> mica -> acrylic -> blur transitions and lyrics drawer toggle."""
+        self._check_milestone("M6")
+        sim = DOMStateSimulator(self.dom)
+        btn_blur = self.dom.get_element_by_id("music-mat-blur")
+        btn_mica = self.dom.get_element_by_id("music-mat-mica")
+        btn_acrylic = self.dom.get_element_by_id("music-mat-acrylic")
+        overlay = self.dom.get_element_by_id("music-lyrics-overlay")
+
+        sim.switch_music_material("mica")
+        self.assertIn("bg-white/15", btn_mica.attrs.get("class", ""), "B7-1: Mica button active")
+        self.assertNotIn("bg-white/15", btn_blur.attrs.get("class", ""), "B7-2: Blur highlight cleared")
+
+        sim.switch_music_material("acrylic")
+        self.assertIn("bg-white/15", btn_acrylic.attrs.get("class", ""), "B7-3: Acrylic button active")
+
+        sim.switch_music_material("blur")
+        self.assertIn("bg-white/15", btn_blur.attrs.get("class", ""), "B7-4: Blur button restored")
+
+        sim.toggle_music_lyrics(True)
+        self.assertNotEqual(overlay.style.get("display"), "none", "B7-5: Lyrics overlay visible when opened")
+        sim.toggle_music_lyrics(False)
+        self.assertEqual(overlay.style.get("display"), "none", "B7-6: Lyrics overlay hidden when closed")
 
 
 if __name__ == "__main__":

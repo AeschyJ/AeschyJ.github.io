@@ -15,6 +15,7 @@ GITHUB_PAGE_DIR = pathlib.Path(__file__).resolve().parent.parent.parent
 WORKSPACE_ROOT = GITHUB_PAGE_DIR.parent
 
 INDEX_HTML_PATH = GITHUB_PAGE_DIR / "index.html"
+MUSIC_LANDING_PATH = GITHUB_PAGE_DIR / "musicdlplayer" / "index.html"
 LEGACY_INDEX_PATH = GITHUB_PAGE_DIR / "index_legacy.html"
 SW_JS_PATH = GITHUB_PAGE_DIR / "sw.js"
 README_PATH = GITHUB_PAGE_DIR / "README.md"

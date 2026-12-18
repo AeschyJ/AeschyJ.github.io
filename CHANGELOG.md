@@ -5,7 +5,17 @@
 
 ## [Unreleased]
 
+---
+
+## [3.3.0] - 2026-12-18
+
+### Added
+- **06 // MUS 產品展示展館 (`index.html` `#music`)**：新增 Windows 11 原生 Fluent 桌面音樂播放器 `MusicDL Player` 實機互動展館，支援 `Cover Blur` / `Mica` / `Acrylic` 視窗材質切換與滑出式 `NowPlayingOverlay` 動態歌詞互動（`±0.5s` 偏移微調），並更新 HUD Navbar（6 館）、右側全景指示條（7 點）與 `#hero` 六格策展矩陣。
+- **獨立產品展示與下載頁 (`musicdlplayer/`)**：建置純靜態 Product Stage 官網，包含互動式 Win11 實機視窗舞台、預烘焙封面模糊／LRCLIB 歌詞／iTunes 專輯探索深度展示、互動快捷鍵盤矩陣、可攜版與 `uv` 開發部署切換、底層 `:8087` Range 串流轉接說明、完整 SEO（`canonical`、Open Graph、Twitter Card、`JSON-LD`）與 `portal-pill.js` 回航膠囊。
+- **4-Tier E2E 測試擴充 (`tests/e2e/`)**：新增 `F21`、`B07`、`C07` 與 `S1/S3` 驗證案例（總計 39/39 離線通過）。
+
 ### Changed
+- **Service Worker 同源隔離 (`sw.js`)**：快取版本升級至 `hub-portal-cache-v3.3`，並將 `'/musicdlplayer/'` 納入 `isSubApp` 隔離清單。
 - **啟動器 `pwsh.exe` 靜態路徑探測 (`run.bat`)**：改以 `if exist` 依序檢查 `%ProgramFiles%\PowerShell\7\pwsh.exe` 與 `%LOCALAPPDATA%\Microsoft\WindowsApps\pwsh.exe`（0ms 路徑判定），並於退出碼為 `9009` 或 `9020` 時退回 `powershell.exe` 執行。
 
 ---

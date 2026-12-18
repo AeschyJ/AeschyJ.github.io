@@ -21,6 +21,8 @@ class DOMStateSimulator:
         self.maple_spotlight_active: bool = False
         self.dag_mode: str = "mkv"
         self.drawer_open: bool = False
+        self.music_material: str = "blur"
+        self.music_lyrics_open: bool = False
 
     def scroll_to_section(self, section_id: str) -> Dict[str, Any]:
         """Simulates IntersectionObserver triggering for section_id."""
@@ -198,6 +200,48 @@ class DOMStateSimulator:
         for bar in bars:
             _toggle_class(bar, "bg-sky-400", False)
             _toggle_class(bar, "bg-white/20", True)
+
+    def switch_music_material(self, mode: str) -> Dict[str, Any]:
+        """Simulates switchMusicMaterial(mode) in Pavilion 06 (#music)."""
+        assert mode in ("blur", "mica", "acrylic"), f"Invalid music material: {mode}"
+        self.music_material = mode
+        label_map = {
+            "blur": "預烘焙封面模糊",
+            "mica": "Win11 Mica",
+            "acrylic": "Win11 Acrylic",
+        }
+        for key in ("blur", "mica", "acrylic"):
+            btn = self.tree.get_element_by_id(f"music-mat-{key}")
+            if btn:
+                btn.attrs["class"] = (
+                    "px-3 py-1.5 rounded-lg text-xs font-medium bg-white/15 text-white transition-colors duration-150"
+                    if key == mode
+                    else "px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition-colors duration-150"
+                )
+        label_el = self.tree.get_element_by_id("music-mat-label")
+        if label_el:
+            label_el.text_content = [label_map[mode]]
+        return {"material": mode, "label": label_map[mode]}
+
+    def toggle_music_lyrics(self, explicit_state: Optional[bool] = None) -> bool:
+        """Simulates toggleMusicLyrics(forceState) in Pavilion 06 (#music)."""
+        if explicit_state is not None:
+            self.music_lyrics_open = explicit_state
+        else:
+            self.music_lyrics_open = not self.music_lyrics_open
+
+        overlay = self.tree.get_element_by_id("music-lyrics-overlay")
+        btn = self.tree.get_element_by_id("btn-music-lyrics")
+        if overlay:
+            style_str = overlay.attrs.get("style", "")
+            overlay.attrs["style"] = _update_style_str(
+                style_str, "display", "" if self.music_lyrics_open else "none"
+            )
+        if btn:
+            btn.text_content = [
+                "收合動態歌詞 (Esc)" if self.music_lyrics_open else "展開動態歌詞 (Ctrl+L)"
+            ]
+        return self.music_lyrics_open
 
 
 def _update_style_str(style_str: str, key: str, val: str) -> str:

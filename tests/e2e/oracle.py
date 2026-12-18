@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Set
 
 # R1 / Feature 1, 2, 3: Core Architecture & Cache
 EXPECTED_SW_CACHE_NAME = "hub-portal-cache-v3"
-EXPECTED_SECTIONS = ["hero", "exp", "osk", "show", "ops", "ai"]
+EXPECTED_SECTIONS = ["hero", "exp", "osk", "show", "ops", "ai", "music"]
 EXPECTED_SECTION_IDS = [f"#{s}" for s in EXPECTED_SECTIONS]
 EXPECTED_DEFAULT_PORT = 5173
 FORBIDDEN_PORT = 8000
@@ -124,6 +124,16 @@ EXPECTED_AI_DATA = {
         "source": "SenseVoice-Small achieves 50 millisecond transcription with rich acoustic tags.",
         "target": "SenseVoice-Small 能以 50 毫秒的極速完成語音辨識，並保留豐富的聲學標籤。",
     },
+}
+
+# Feature 21: 06 MusicDL Player (MUSIC)
+EXPECTED_MUSIC_DATA = {
+    "name": "MusicDL Player",
+    "version": "v0.2.0",
+    "landing_link": "./musicdlplayer/",
+    "release_url": "https://github.com/AeschyJ/musicdl-player/releases/latest",
+    "materials": ["blur", "mica", "acrylic"],
+    "keywords": ["Fluent", "Mica", "NowPlayingOverlay", "LRCLIB"],
 }
 
 # R4 & R5 / Feature 14, 15, 16, 17, 18

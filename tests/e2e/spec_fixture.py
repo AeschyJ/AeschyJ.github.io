@@ -47,6 +47,9 @@ def generate_compliant_portal_html() -> str:
         <a href="#ai" class="nav-pill px-2.5 py-1.5 rounded-2xl text-xs text-zinc-300 font-normal hover:text-white flex items-center gap-1">
           <span class="font-mono tabular-nums text-[10px] text-zinc-500">05</span><span>本地智算</span>
         </a>
+        <a href="#music" class="nav-pill px-2.5 py-1.5 rounded-2xl text-xs text-zinc-300 font-normal hover:text-white flex items-center gap-1">
+          <span class="font-mono tabular-nums text-[10px] text-zinc-500">06</span><span>音樂播放</span>
+        </a>
       </div>
       <div class="h-3.5 w-px bg-white/10 shrink-0"></div>
       <button onclick="toggleDrawer(true)" class="px-2.5 py-1.5 rounded-2xl text-xs text-zinc-300 hover:text-white flex items-center gap-1 shrink-0" aria-label="展館目錄">
@@ -64,6 +67,7 @@ def generate_compliant_portal_html() -> str:
     <a href="#show" data-dot="show" class="snap-dot w-1.5 h-1.5 rounded-full bg-white/25 hover:bg-white/60 transition-all duration-300"></a>
     <a href="#ops" data-dot="ops" class="snap-dot w-1.5 h-1.5 rounded-full bg-white/25 hover:bg-white/60 transition-all duration-300"></a>
     <a href="#ai" data-dot="ai" class="snap-dot w-1.5 h-1.5 rounded-full bg-white/25 hover:bg-white/60 transition-all duration-300"></a>
+    <a href="#music" data-dot="music" class="snap-dot w-1.5 h-1.5 rounded-full bg-white/25 hover:bg-white/60 transition-all duration-300"></a>
   </aside>
 
   <!-- MAIN SCROLL-SNAP CONTAINER -->
@@ -244,6 +248,32 @@ def generate_compliant_portal_html() -> str:
       </div>
     </section>
 
+    <!-- 06 MUSIC -->
+    <section id="music" class="snap-section min-h-[100dvh] w-full relative flex items-center justify-center p-6 bg-[#0A0F0C]">
+      <div class="max-w-5xl w-full">
+        <div class="flex justify-between items-end">
+          <div>
+            <h2 class="text-2xl font-bold text-white">{oracle.EXPECTED_MUSIC_DATA['name']}</h2>
+            <p class="text-xs text-zinc-400 mt-1">Win11 Fluent 桌面音樂播放器</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="music-mat-blur" onclick="switchMusicMaterial('blur')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/15 text-white">Cover Blur</button>
+            <button id="music-mat-mica" onclick="switchMusicMaterial('mica')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400">Mica</button>
+            <button id="music-mat-acrylic" onclick="switchMusicMaterial('acrylic')" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400">Acrylic</button>
+            <a href="{oracle.EXPECTED_MUSIC_DATA['landing_link']}" class="px-3 py-1.5 rounded-lg bg-[#1DB954] text-[#080B0A] text-xs font-semibold">進入產品展館</a>
+          </div>
+        </div>
+        <div id="music-window-stage" class="mt-4 p-4 rounded-2xl border border-white/15" style="background: #0D1310;">
+          <div class="text-xs text-zinc-300">PyQt6 Fluent · NowPlayingOverlay · LRCLIB · <span id="music-mat-label">預烘焙封面模糊</span></div>
+          <a href="{oracle.EXPECTED_MUSIC_DATA['release_url']}" target="_blank" rel="noopener">Portable Win64 ZIP</a>
+          <div id="music-lyrics-overlay" style="display: none;">
+            <span id="music-offset-val">+0.0s</span>
+          </div>
+          <button id="btn-music-lyrics" onclick="toggleMusicLyrics()">展開動態歌詞 (Ctrl+L)</button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- DIRECTORY DRAWER (contains all 6 sections including #hero) -->
@@ -260,6 +290,7 @@ def generate_compliant_portal_html() -> str:
         <a href="#show" onclick="toggleDrawer(false)">03. 虛實典藏 #show</a>
         <a href="#ops" onclick="toggleDrawer(false)">04. 自動腳本 #ops</a>
         <a href="#ai" onclick="toggleDrawer(false)">05. 本地智算 #ai</a>
+        <a href="#music" onclick="toggleDrawer(false)">06. 音樂播放 #music</a>
       </div>
     </div>
   </div>

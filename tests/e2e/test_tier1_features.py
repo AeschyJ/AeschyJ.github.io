@@ -21,6 +21,7 @@ from tests.e2e.test_context import (
     HANDOVER_PATH,
     INDEX_HTML_PATH,
     LEGACY_INDEX_PATH,
+    MUSIC_LANDING_PATH,
     PREVIEW_BAT_PATH,
     PREVIEW_SERVER_PATH,
     PROJECT_MD_PATH,
@@ -121,7 +122,7 @@ class TestTier1Features(unittest.TestCase):
 
         # Verify right-side snap dots
         dots = self.dom.query_selector_all(".snap-dot")
-        self.assertEqual(len(dots), 6, "F2-4: Right-side snap indicator has 6 dots corresponding to 6 sections")
+        self.assertEqual(len(dots), 7, "F2-4: Right-side snap indicator has 7 dots corresponding to 7 sections")
 
         # Verify directory drawer
         drawer = self.dom.get_element_by_id("directory-drawer")
@@ -150,9 +151,9 @@ class TestTier1Features(unittest.TestCase):
         """F4: HUD navbar IntersectionObserver and .nav-pill active highlight sync."""
         self._check_milestone("M2")
         nav_pills = self.dom.query_selector_all(".nav-pill")
-        self.assertEqual(len(nav_pills), 5, "F4-1: HUD navbar contains 5 .nav-pill links (01..05)")
+        self.assertEqual(len(nav_pills), 6, "F4-1: HUD navbar contains 6 .nav-pill links (01..06)")
 
-        expected_hrefs = ["#exp", "#osk", "#show", "#ops", "#ai"]
+        expected_hrefs = ["#exp", "#osk", "#show", "#ops", "#ai", "#music"]
         actual_hrefs = [p.get_attribute("href") for p in nav_pills]
         self.assertEqual(actual_hrefs, expected_hrefs, "F4-2: Nav pills link to exact section anchors")
 
@@ -497,11 +498,40 @@ class TestTier1Features(unittest.TestCase):
         self.assertEqual(manifest_link.get_attribute("href"), "manifest.json", "F20-2: Manifest href is manifest.json")
 
         snap_sections = self.dom.query_selector_all(".snap-section")
-        self.assertEqual(len(snap_sections), 6, "F20-3: Exactly 6 .snap-section elements present in portal")
+        self.assertEqual(len(snap_sections), 7, "F20-3: Exactly 7 .snap-section elements present in portal")
 
         title = self.dom.title
         self.assertIn("AESCHY", title, "F20-4: Document title contains brand AESCHY")
         self.assertTrue(self.dom.raw_html.startswith("<!DOCTYPE html>"), "F20-5: Valid HTML5 DOCTYPE declaration")
+
+    # =========================================================================
+    # Feature 21: 06 MusicDL Player Pavilion & Standalone Product Page [M6]
+    # =========================================================================
+    @tier(1)
+    @milestone("M6")
+    def test_f21_musicdlplayer_pavilion_and_landing_page(self):
+        """F21: #music product stage pavilion and ./musicdlplayer/ landing page integrity."""
+        self._check_milestone("M6")
+        music_sec = self.dom.get_element_by_id("music")
+        self.assertIsNotNone(music_sec, "F21-1: #music section exists in portal DOM")
+
+        landing_link = self.dom.query_selector(f"#music a[href='{oracle.EXPECTED_MUSIC_DATA['landing_link']}']")
+        self.assertIsNotNone(landing_link, "F21-2: #music links directly to ./musicdlplayer/")
+
+        release_link = self.dom.query_selector(f"#music a[href='{oracle.EXPECTED_MUSIC_DATA['release_url']}']")
+        self.assertIsNotNone(release_link, "F21-3: #music includes GitHub Releases link")
+
+        text = music_sec.get_text()
+        self.assertIn(oracle.EXPECTED_MUSIC_DATA["name"], text, "F21-4: MusicDL Player title present")
+        self.assertIn("NowPlayingOverlay", text, "F21-5: NowPlayingOverlay highlight present")
+
+        if not self.is_oracle:
+            self.assertTrue(MUSIC_LANDING_PATH.exists(), "F21-6: musicdlplayer/index.html exists")
+            landing_html = MUSIC_LANDING_PATH.read_text(encoding="utf-8")
+            self.assertIn('rel="canonical"', landing_html, "F21-7: Landing page includes canonical tag")
+            self.assertIn("og:image", landing_html, "F21-8: Landing page includes Open Graph image")
+            self.assertIn("SoftwareApplication", landing_html, "F21-9: Landing page includes JSON-LD schema")
+            self.assertIn("portal-pill.js", landing_html, "F21-10: Landing page mounts portal-pill.js")
 
 
 if __name__ == "__main__":

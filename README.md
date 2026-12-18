@@ -1,7 +1,7 @@
 # 🏛️ AESCHY — Works & Archive (中央多專案主題展覽館)
 
 [![GitHub Pages Deployment](https://img.shields.io/badge/Deploy-GitHub%20Pages-10b981?logo=github&logoColor=white)](https://aeschyj.github.io/)
-[![Version](https://img.shields.io/badge/Version-v3.2.2-f59e0b)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-v3.3.0-f59e0b)](CHANGELOG.md)
 [![PWA Ready](https://img.shields.io/badge/PWA-Offline%20Cache-00ff9d?logo=pwa&logoColor=black)](https://aeschyj.github.io/manifest.json)
 [![License](https://img.shields.io/badge/License-MIT-38bdf8)](LICENSE)
 [![Built with Modern Web](https://img.shields.io/badge/Stack-ES%20Modules%20%7C%20Web%20Audio%20%7C%20HTML5%20Canvas-a855f7)](https://aeschyj.github.io/)
@@ -27,6 +27,7 @@
 | **03 // SHOW** | **虛實典藏** | 實體當代器物藝廊 ⇄ 數位匿名模擬裝備雙軌切換 | 實體：Le Labo Santal 33、Guerlain 沙龍香氛、Beyerdynamic DT 770 Pro 監聽耳機；數位：戰力 1.25 億、戰地 9000、302★、創世解放匿名指標 | 進入應用 ➔ [`./showcase/`](./showcase/) |
 | **04 // OPS** | **自動腳本** | Mode 4A Tixplus 票務獵手 ⇄ Mode 4B DriveStore 雲端管線（動態 DAG 狀態機） | 30 秒輪詢探針、Cloudflare Worker 中繼、Discord/LINE/Telegram 毫秒推送；HEVC+ASS remux .mkv、CBZ 封裝、7-Zip AES-256 加密分卷與 Rclone 虛擬磁碟 Z: 槽串流 | 展館內切換 DAG 節點展示 |
 | **05 // AI** | **本地智算** | 本地雙軌同傳工作站，硬體配置 AMD Ryzen 5 7500F、32GB DDR5、Intel Arc A750 8GB | Windows WASAPI Loopback 採集、SenseVoice / Faster-Whisper 50ms ASR 辨識、Gemma 4 MTP 80~110 tokens/s 推測解碼展示 | 展館內即時雙軌同傳展示 |
+| **06 // MUS** | **音樂播放** | Win11 原生 Fluent 桌面音樂播放器（PyQt6 · musicdl · Portable），Product Stage 實機產品發表台 | 預烘焙封面模糊（60fps）、`NowPlayingOverlay` 滑出式動態歌詞（LRCLIB + `±0.5s` 微調）、iTunes 專輯探索與 `:8087` Range 串流轉接 | 進入產品頁 ➔ [`./musicdlplayer/`](./musicdlplayer/) |
 
 ---
 
@@ -43,7 +44,7 @@
 4. **管線動態 DAG 狀態機 (Dynamic Pipeline DAG)**：
    - `routeDag(mode)` 支援 MKV、CBZ 與 SHA-256 狀態轉移，精準切換活躍節點與按鈕樣式。
 5. **同源快取隔離 (Service Worker Isolation)**：
-   - `sw.js` 註冊快取命名空間 `hub-portal-cache-v3.2`，實施同源前綴隔離與舊版快取清理。
+   - `sw.js` 註冊快取命名空間 `hub-portal-cache-v3.3`，實施同源前綴隔離（涵蓋 `/musicdlplayer/` 等子應用路徑）與舊版快取清理。
 
 ---
 

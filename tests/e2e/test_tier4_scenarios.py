@@ -15,7 +15,7 @@ from tests.e2e.dom_engine import parse_html
 from tests.e2e.state_simulator import DOMStateSimulator
 from tests.e2e.test_context import (
     TestEnvironment, milestone, tier,
-    WORKSPACE_ROOT, GITHUB_PAGE_DIR, README_PATH, CHANGELOG_PATH,
+    WORKSPACE_ROOT, GITHUB_PAGE_DIR, MUSIC_LANDING_PATH, README_PATH, CHANGELOG_PATH,
     HANDOVER_PATH, GITIGNORE_PATH, PREVIEW_BAT_PATH, PUSH_BAT_PATH
 )
 from tests.e2e import oracle
@@ -100,6 +100,15 @@ class TestTier4Scenarios(unittest.TestCase):
         ai_text = self.dom.get_element_by_id("ai").get_text()
         self.assertIn(oracle.EXPECTED_AI_DATA["sentence_pair_1"]["source"], ai_text, "S1-6: AI shows sentence pair 1")
 
+        # 06 MUSIC
+        sim.scroll_to_section("music")
+        music_text = self.dom.get_element_by_id("music").get_text()
+        self.assertIn(oracle.EXPECTED_MUSIC_DATA["name"], music_text, "S1-7: MUSIC shows MusicDL Player")
+        self.assertIsNotNone(
+            self.dom.query_selector(f"#music a[href='{oracle.EXPECTED_MUSIC_DATA['landing_link']}']"),
+            "S1-8: MUSIC provides direct link to ./musicdlplayer/",
+        )
+
     # =========================================================================
     # Scenario 2: PWA Offline Readiness and Asset Verification [M1]
     # =========================================================================
@@ -143,6 +152,14 @@ class TestTier4Scenarios(unittest.TestCase):
 
         # Zero TODOs
         self.assertNotIn("[TODO", self.raw_html, "S3-3: Unresolved [TODO: ...] tags in HTML")
+
+        if not self.is_oracle and MUSIC_LANDING_PATH.exists():
+            landing_html = MUSIC_LANDING_PATH.read_text(encoding="utf-8")
+            for ign in oracle.FORBIDDEN_PRIVACY_PATTERNS:
+                self.assertIsNone(re.search(ign, landing_html), f"S3-4: IGN pattern '{ign}' found in musicdlplayer HTML!")
+            for p in oracle.FORBIDDEN_LOCAL_PATH_PATTERNS:
+                self.assertIsNone(re.search(p, landing_html), f"S3-5: Local path pattern '{p}' found in musicdlplayer HTML!")
+            self.assertNotIn("[TODO", landing_html, "S3-6: Unresolved [TODO: ...] tags in musicdlplayer HTML")
 
     # =========================================================================
     # Scenario 4: Documentation and Launcher Compliance [M4 & M5]

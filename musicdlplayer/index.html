@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080B0A" />
+  <title>MusicDL Player | Windows 11 原生 Fluent 桌面音樂播放器</title>
+  <meta name="description" content="專為 Windows 11 打造的 PyQt6 Fluent 桌面音樂播放器，結合預烘焙封面模糊材質、滑出式動態歌詞舞台、多源串流檢索與免安裝可攜封裝。" />
+  <link rel="canonical" href="https://aeschyj.github.io/musicdlplayer/" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./assets/icon.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MusicDL Player" />
+  <meta property="og:title" content="MusicDL Player | Windows 11 原生 Fluent 桌面音樂播放器" />
+  <meta property="og:description" content="以預烘焙封面模糊材質與滑出式動態歌詞舞台為核心，結合多源串流檢索與免安裝 Win64 可攜封裝。" />
+  <meta property="og:url" content="https://aeschyj.github.io/musicdlplayer/" />
+  <meta property="og:image" content="https://aeschyj.github.io/musicdlplayer/assets/banner.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MusicDL Player | Windows 11 原生 Fluent 桌面音樂播放器" />
+  <meta name="twitter:description" content="PyQt6 Fluent 桌面音樂播放器，結合預烘焙封面模糊、LRCLIB 動態歌詞與多源檢索。" />
+  <meta name="twitter:image" content="https://aeschyj.github.io/musicdlplayer/assets/banner.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "MusicDL Player",
+    "softwareVersion": "0.2.0",
+    "operatingSystem": "Windows 11",
+    "applicationCategory": "MultimediaApplication",
+    "description": "Windows 11 原生 Fluent 桌面音樂播放器與多源串流檢索工具（PyQt6 · musicdl · Portable）",
+    "url": "https://aeschyj.github.io/musicdlplayer/",
+    "downloadUrl": "https://github.com/AeschyJ/musicdl-player/releases/latest",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          transitionTimingFunction: {
+            'expo-out': 'cubic-bezier(0.16, 1, 0.3, 1)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-page: #080b0a;
+      --bg-surface: #0f1412;
+      --bg-elevated: #161d1a;
+      --text-main: #f4f5f4;
+      --text-muted: #9aa6a0;
+      --accent: #1db954;
+      --accent-blue: #0078d4;
+      --border-hairline: rgba(255, 255, 255, 0.1);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-ambient {
+      background:
+        radial-gradient(62% 48% at 50% 16%, rgba(29, 185, 84, 0.16) 0%, rgba(29, 185, 84, 0) 70%),
+        radial-gradient(48% 42% at 22% 28%, rgba(0, 120, 212, 0.15) 0%, rgba(0, 120, 212, 0) 72%),
+        radial-gradient(50% 40% at 80% 34%, rgba(16, 185, 129, 0.09) 0%, rgba(16, 185, 129, 0) 70%),
+        var(--bg-page);
+    }
+
+    .site-header {
+      transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .site-header.is-scrolled {
+      background-color: rgba(8, 11, 10, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .stage-window {
+      transition: background 280ms cubic-bezier(0.16, 1, 0.3, 1), border-color 240ms ease;
+    }
+
+    .lyrics-drawer {
+      transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
+    }
+
+    .lyrics-drawer.is-closed {
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lyrics-drawer.is-open {
+      transform: translateY(0%);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .btn-primary {
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: #24d061;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .keycap-btn {
+      transition: transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .keycap-btn:active,
+    .keycap-btn.is-pressed {
+      transform: scale(0.96);
+      border-color: rgba(29, 185, 84, 0.7);
+      background-color: rgba(29, 185, 84, 0.12);
+    }
+
+    .tooltip-panel {
+      transition: opacity 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#1DB954]/30 selection:text-white">
+
+  <!-- Single-Line Fixed Top Navigation -->
+  <header id="site-header" class="site-header fixed top-0 inset-x-0 z-40 border-b border-transparent">
+    <div class="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3 shrink-0 group focus:outline-none">
+        <img src="./favicon.svg" alt="MusicDL Player Logo" class="w-8 h-8 rounded-lg shrink-0" />
+        <span class="text-base md:text-lg font-semibold tracking-[-0.02em] text-white">MusicDL Player</span>
+      </a>
+
+      <nav aria-label="主導覽列" class="hidden md:flex items-center gap-7 text-sm text-[#9AA6A0]">
+        <a href="#experience" class="hover:text-white transition-colors duration-150">介面體驗</a>
+        <a href="#lyrics" class="hover:text-white transition-colors duration-150">歌詞舞台</a>
+        <a href="#shortcuts" class="hover:text-white transition-colors duration-150">快捷操作</a>
+        <a href="#setup" class="hover:text-white transition-colors duration-150">下載使用</a>
+        <a href="https://github.com/AeschyJ/musicdl-player" target="_blank" rel="noopener" class="hover:text-white transition-colors duration-150 inline-flex items-center gap-1.5">
+          <span>GitHub</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        </a>
+      </nav>
+
+      <a href="https://github.com/AeschyJ/musicdl-player/releases/latest" target="_blank" rel="noopener" class="md:hidden px-3.5 py-2 rounded-lg bg-[#1DB954] text-[#080B0A] text-sm font-semibold min-h-[44px] inline-flex items-center">
+        下載 v0.2.0
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ACT 1: Centered Hero + Full-Width Interactive Win11 Product Stage -->
+    <section class="hero-ambient pt-28 md:pt-36 pb-20 md:pb-28 px-5 md:px-8 border-b border-white/[0.08]">
+      <div class="max-w-5xl mx-auto text-center">
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-[-0.035em] leading-[1.06] text-white">
+          為 Windows 11 打造的流暢聆聽舞台
+        </h1>
+        <p class="mt-5 text-base md:text-lg text-[#9AA6A0] max-w-2xl mx-auto leading-relaxed">
+          將多源串流檢索包裝為原生 Fluent 桌面播放器，結合預烘焙封面模糊、滑出式動態歌詞與本機歌單管理。
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-5">
+          <a href="https://github.com/AeschyJ/musicdl-player/releases/latest" target="_blank" rel="noopener" class="btn-primary px-6 py-3.5 rounded-xl bg-[#1DB954] text-[#080B0A] text-sm md:text-base font-semibold inline-flex items-center gap-2.5 min-h-[44px]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>下載 Win64 可攜版 (v0.2.0)</span>
+          </a>
+          <a href="https://github.com/AeschyJ/musicdl-player" target="_blank" rel="noopener" class="text-sm md:text-base text-[#D4DDD8] hover:text-white underline underline-offset-4 decoration-white/25 hover:decoration-white transition-colors duration-150 min-h-[44px] inline-flex items-center">
+            瀏覽 GitHub 原始碼
+          </a>
+        </div>
+      </div>
+
+      <!-- Full-Width Interactive Desktop Window Workbench -->
+      <div class="max-w-6xl mx-auto mt-12 md:mt-16">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <!-- Connected Segmented Control for Window Material -->
+          <div role="tablist" aria-label="Windows 11 視窗材質切換" class="inline-flex p-1 rounded-xl bg-white/[0.04] border border-white/[0.1] overflow-x-auto max-w-full no-scrollbar">
+            <button role="tab" aria-selected="true" id="mat-btn-blur" onclick="setStageMaterial('blur')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-white/15 text-white transition-colors duration-150 whitespace-nowrap min-h-[36px]">
+              封面模糊
+            </button>
+            <button role="tab" aria-selected="false" id="mat-btn-mica" onclick="setStageMaterial('mica')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-[#9AA6A0] hover:text-white transition-colors duration-150 whitespace-nowrap min-h-[36px]">
+              Mica
+            </button>
+            <button role="tab" aria-selected="false" id="mat-btn-acrylic" onclick="setStageMaterial('acrylic')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-[#9AA6A0] hover:text-white transition-colors duration-150 whitespace-nowrap min-h-[36px]">
+              Acrylic
+            </button>
+            <button role="tab" aria-selected="false" id="mat-btn-aero" onclick="setStageMaterial('aero')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-[#9AA6A0] hover:text-white transition-colors duration-150 whitespace-nowrap min-h-[36px]">
+              Aero
+            </button>
+          </div>
+
+          <button id="toggle-lyrics-stage-btn" onclick="toggleOverlayLyrics()" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-sm font-medium text-white inline-flex items-center gap-2 transition-colors duration-150 min-h-[44px]">
+            <svg class="w-4 h-4 text-[#1DB954]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <span id="toggle-lyrics-label">展開動態歌詞舞台 (Ctrl+L)</span>
+          </button>
+        </div>
+
+        <!-- Interactive Win11 Fluent Window Frame -->
+        <div id="stage-window" class="stage-window relative rounded-2xl border border-white/[0.14] overflow-hidden shadow-[0_32px_90px_-20px_rgba(0,0,0,0.85)]" style="background: radial-gradient(80% 70% at 18% 20%, rgba(29, 185, 84, 0.24), transparent 65%), radial-gradient(65% 65% at 85% 30%, rgba(0, 120, 212, 0.22), transparent 65%), #0D1210;">
+          <!-- Win11 Title Bar -->
+          <div class="h-11 px-4 flex items-center justify-between border-b border-white/[0.08] bg-black/25">
+            <div class="flex items-center gap-2.5">
+              <img src="./assets/icon.png" alt="MusicDL Player App Icon" class="w-4 h-4 rounded-sm" />
+              <span class="text-sm font-medium text-white/90">MusicDL Player</span>
+              <span id="stage-material-readout" class="text-sm text-[#9AA6A0] hidden sm:inline">封面模糊</span>
+            </div>
+            <div class="flex items-center gap-4 text-[#9AA6A0]" aria-hidden="true">
+              <span class="w-3 h-px bg-current"></span>
+              <span class="w-2.5 h-2.5 border border-current rounded-[2px]"></span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </div>
+          </div>
+
+          <!-- Window Body -->
+          <div class="relative grid grid-cols-1 md:grid-cols-[210px_1fr] min-h-[400px]">
+            <!-- Fluent Sidebar -->
+            <aside class="hidden md:flex flex-col justify-between p-4 border-r border-white/[0.08] bg-black/20">
+              <div class="space-y-1 text-sm">
+                <button onclick="switchSidebarView('explore')" id="nav-explore" class="w-full px-3 py-2.5 rounded-lg bg-white/10 text-white font-medium text-left flex items-center gap-2.5 transition-colors duration-150">
+                  <svg class="w-4 h-4 text-[#1DB954]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <span>串流探索</span>
+                </button>
+                <button onclick="switchSidebarView('albums')" id="nav-albums" class="w-full px-3 py-2.5 rounded-lg text-[#9AA6A0] hover:text-white hover:bg-white/[0.05] text-left flex items-center gap-2.5 transition-colors duration-150">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="12" r="4"/></svg>
+                  <span>專輯探索</span>
+                </button>
+                <button onclick="switchSidebarView('playlists')" id="nav-playlists" class="w-full px-3 py-2.5 rounded-lg text-[#9AA6A0] hover:text-white hover:bg-white/[0.05] text-left flex items-center gap-2.5 transition-colors duration-150">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                  <span>我的歌單</span>
+                </button>
+              </div>
+
+              <div class="pt-4 border-t border-white/[0.08] text-sm text-[#9AA6A0]">
+                <div class="text-white/80 font-medium">輸出後端</div>
+                <div class="mt-1">Auto / WMF / FFmpeg</div>
+              </div>
+            </aside>
+
+            <!-- Main Content Canvas -->
+            <div class="p-5 md:p-6 flex flex-col justify-between gap-5">
+              <!-- Showcase Visual Banner (8:3 Aspect Match) -->
+              <div class="rounded-xl overflow-hidden border border-white/[0.1] bg-black/40 aspect-[8/3] max-h-[190px] w-full">
+                <img src="./assets/banner.png" alt="MusicDL Player 桌面播放器視覺橫幅" class="w-full h-full object-cover" />
+              </div>
+
+              <!-- Interactive Track Switcher List -->
+              <div id="stage-track-list" class="divide-y divide-white/[0.07]">
+                <button onclick="selectTrack(0)" class="track-row w-full py-3 px-3 rounded-lg hover:bg-white/[0.06] flex items-center justify-between gap-4 text-left transition-colors duration-150 bg-white/[0.06]">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <span class="w-8 h-8 rounded-md bg-gradient-to-br from-[#1DB954] to-[#0B3B24] shrink-0 flex items-center justify-center text-white text-sm font-semibold tabular-nums">01</span>
+                    <div class="min-w-0">
+                      <div class="text-sm font-medium text-white truncate">Midnight Raindrop (Fluent Mix)</div>
+                      <div class="text-sm text-[#9AA6A0] truncate">Aeschy Sound Lab · FLAC 24-bit</div>
+                    </div>
+                  </div>
+                  <span class="text-sm text-[#9AA6A0] tabular-nums shrink-0">03:42</span>
+                </button>
+
+                <button onclick="selectTrack(1)" class="track-row w-full py-3 px-3 rounded-lg hover:bg-white/[0.06] flex items-center justify-between gap-4 text-left transition-colors duration-150">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <span class="w-8 h-8 rounded-md bg-gradient-to-br from-[#0078D4] to-[#0D213B] shrink-0 flex items-center justify-center text-white text-sm font-semibold tabular-nums">02</span>
+                    <div class="min-w-0">
+                      <div class="text-sm font-medium text-white truncate">Kyoto Dusk Echoes</div>
+                      <div class="text-sm text-[#9AA6A0] truncate">Kamogawa Quartet · 320 kbps</div>
+                    </div>
+                  </div>
+                  <span class="text-sm text-[#9AA6A0] tabular-nums shrink-0">04:15</span>
+                </button>
+
+                <button onclick="selectTrack(2)" class="track-row w-full py-3 px-3 rounded-lg hover:bg-white/[0.06] flex items-center justify-between gap-4 text-left transition-colors duration-150">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <span class="w-8 h-8 rounded-md bg-gradient-to-br from-[#D97706] to-[#451A03] shrink-0 flex items-center justify-center text-white text-sm font-semibold tabular-nums">03</span>
+                    <div class="min-w-0">
+                      <div class="text-sm font-medium text-white truncate">Amber Vinyl Session</div>
+                      <div class="text-sm text-[#9AA6A0] truncate">Studio Nocturne · Lossless</div>
+                    </div>
+                  </div>
+                  <span class="text-sm text-[#9AA6A0] tabular-nums shrink-0">03:58</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Slide-Up NowPlayingOverlay -->
+            <div id="lyrics-overlay" class="lyrics-drawer is-closed absolute inset-0 z-20 flex flex-col justify-between p-6 md:p-8 backdrop-blur-xl" style="background: radial-gradient(75% 75% at 25% 25%, rgba(29, 185, 84, 0.34), rgba(10, 14, 12, 0.92));">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div id="overlay-cover-swatch" class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#1DB954] to-[#0B3B24] shrink-0 shadow-lg"></div>
+                  <div class="min-w-0">
+                    <div id="overlay-title" class="text-base md:text-lg font-semibold text-white truncate">Midnight Raindrop (Fluent Mix)</div>
+                    <div id="overlay-artist" class="text-sm text-[#C7D3CC] truncate">Aeschy Sound Lab · LRCLIB 同步歌詞</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button onclick="adjustLyricOffset(-0.5)" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-sm text-white tabular-nums min-h-[44px]" aria-label="歌詞提早 0.5 秒">-0.5s</button>
+                  <span id="lyric-offset-label" class="px-2 text-sm text-white/90 tabular-nums">+0.0s</span>
+                  <button onclick="adjustLyricOffset(0.5)" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-sm text-white tabular-nums min-h-[44px]" aria-label="歌詞延後 0.5 秒">+0.5s</button>
+                  <button onclick="toggleOverlayLyrics(false)" class="ml-2 p-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white min-h-[44px] min-w-[44px] inline-flex items-center justify-center" aria-label="收合歌詞舞台">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div id="overlay-lyrics-lines" class="my-auto py-4 space-y-3 max-w-2xl mx-auto w-full text-center">
+                <!-- Populated dynamically by track data -->
+              </div>
+
+              <div class="text-center text-sm text-[#C7D3CC]">點擊任一行歌詞即可跳轉播放時間，或按 Esc 收合舞台</div>
+            </div>
+          </div>
+
+          <!-- BottomPlayerBar -->
+          <div class="px-4 md:px-6 py-3 border-t border-white/[0.1] bg-black/45 flex flex-wrap items-center justify-between gap-4">
+            <button onclick="toggleOverlayLyrics()" class="flex items-center gap-3 text-left min-w-0 group focus:outline-none">
+              <div id="bar-cover-swatch" class="w-10 h-10 rounded-lg bg-gradient-to-br from-[#1DB954] to-[#0B3B24] shrink-0"></div>
+              <div class="min-w-0">
+                <div id="bar-title" class="text-sm font-medium text-white truncate group-hover:text-[#1DB954] transition-colors duration-150">Midnight Raindrop (Fluent Mix)</div>
+                <div id="bar-artist" class="text-sm text-[#9AA6A0] truncate">Aeschy Sound Lab</div>
+              </div>
+            </button>
+
+            <div class="flex items-center gap-3 flex-1 max-w-md min-w-[210px]">
+              <button id="play-pause-btn" onclick="togglePlayback()" class="w-10 h-10 rounded-full bg-white text-[#080B0A] hover:scale-105 active:scale-95 transition-transform duration-150 flex items-center justify-center shrink-0" aria-label="播放或暫停">
+                <svg id="play-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <svg id="pause-icon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              </button>
+              <span id="time-current" class="text-sm text-[#9AA6A0] tabular-nums w-11 text-right">01:18</span>
+              <input id="seek-range" type="range" min="0" max="100" value="35" oninput="handleSeekInput(this.value)" aria-label="播放進度條" class="w-full accent-[#1DB954] cursor-pointer" />
+              <span id="time-total" class="text-sm text-[#9AA6A0] tabular-nums w-11">03:42</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="fav-heart-btn" onclick="toggleFavorite()" class="p-2.5 rounded-lg hover:bg-white/10 text-[#9AA6A0] transition-colors duration-150 min-h-[44px] min-w-[44px] inline-flex items-center justify-center" aria-label="收藏曲目">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              </button>
+              <button onclick="toggleOverlayLyrics()" class="p-2.5 rounded-lg hover:bg-white/10 text-[#9AA6A0] hover:text-white transition-colors duration-150 min-h-[44px] min-w-[44px] inline-flex items-center justify-center" aria-label="切換動態歌詞舞台">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 2: Asymmetric Two-Column Feature Editorial Splits (Frontend-First) -->
+    <section id="experience" class="py-20 md:py-28 px-5 md:px-8 border-b border-white/[0.08]">
+      <div class="max-w-6xl mx-auto space-y-24 md:space-y-32">
+
+        <!-- Feature Split A: Pre-Baked Cover Blur & Fluent Materials -->
+        <article class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <h2 class="text-2xl md:text-4xl font-bold tracking-[-0.025em] text-white leading-tight">
+              預烘焙封面模糊，與 Windows 11 原生材質融為一體
+            </h2>
+            <p class="text-base text-[#9AA6A0] leading-relaxed">
+              支援 Mica、Mica Alt、Acrylic、Aero 與專輯封面模糊六種視窗材質，並可即時調節模糊半徑、遮罩濃度、強調色與全域字體。
+            </p>
+            <p class="text-base text-[#9AA6A0] leading-relaxed">
+              換曲瞬間即於背景以 Pillow 預先降採樣烘焙模糊圖層並疊加自適應遮罩，避免即時動態模糊造成的視窗拖曳掉幀。
+            </p>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl p-6 md:p-8 bg-[#0F1412] border border-white/[0.1] grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div class="space-y-3">
+                <div class="h-36 rounded-xl border border-white/10 overflow-hidden relative flex items-end p-4" style="background: radial-gradient(circle at 30% 30%, rgba(29, 185, 84, 0.5), rgba(11, 16, 14, 0.96));">
+                  <div>
+                    <div class="text-sm font-semibold text-white">預烘焙封面遮罩</div>
+                    <div class="text-sm text-white/75">換曲時離線降採樣快取</div>
+                  </div>
+                </div>
+                <p class="text-sm text-[#9AA6A0]">維持視窗平滑滾動與拖曳流暢度，確保高對比歌詞可讀性。</p>
+              </div>
+              <div class="space-y-3">
+                <div class="h-36 rounded-xl border border-white/10 overflow-hidden relative flex items-end p-4" style="background: linear-gradient(135deg, rgba(0, 120, 212, 0.32), rgba(24, 28, 34, 0.92));">
+                  <div>
+                    <div class="text-sm font-semibold text-white">系統材質與強調色</div>
+                    <div class="text-sm text-white/75">Mica · Acrylic · Aero</div>
+                  </div>
+                </div>
+                <p class="text-sm text-[#9AA6A0]">配合 Per-Monitor v2 DPI 感知，高解析螢幕文字與封面同樣銳利。</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature Split B: NowPlayingOverlay & LRCLIB Lyrics -->
+        <article id="lyrics" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div class="lg:col-span-7 order-2 lg:order-1">
+            <div class="rounded-2xl p-6 md:p-8 border border-white/[0.1] space-y-5" style="background: radial-gradient(85% 80% at 80% 20%, rgba(0, 120, 212, 0.2), rgba(15, 20, 18, 0.96));">
+              <div class="flex items-center justify-between border-b border-white/[0.08] pb-4">
+                <div>
+                  <div class="text-base font-semibold text-white">NowPlayingOverlay 滑出舞台</div>
+                  <div class="text-sm text-[#9AA6A0]">點擊底部封面或 Ctrl + L 即刻展開</div>
+                </div>
+                <span class="text-sm text-[#1DB954] tabular-nums font-medium">±0.5s 微調</span>
+              </div>
+
+              <div class="space-y-3 py-2">
+                <div class="text-base text-[#9AA6A0] transition-colors duration-150">01:12  霓虹倒影緩緩掠過潮濕的街道</div>
+                <div class="text-xl md:text-2xl font-semibold text-white">01:18  音軌在視窗底部隨光影滑出</div>
+                <div class="text-base text-[#9AA6A0] transition-colors duration-150">01:25  點擊這一行即可直接跳轉播放進度</div>
+              </div>
+
+              <div class="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-sm text-[#9AA6A0]">
+                <span>支援多時間軸 LRC 與 LRCLIB 同步歌詞自動補齊</span>
+                <span class="text-white/80">Esc 一鍵收合</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 order-1 lg:order-2 space-y-4">
+            <h2 class="text-2xl md:text-4xl font-bold tracking-[-0.025em] text-white leading-tight">
+              從底部滑出的動態歌詞舞台，隨點隨跳
+            </h2>
+            <p class="text-base text-[#9AA6A0] leading-relaxed">
+              點擊播放列封面或按下 Ctrl + L，即可展開涵蓋全視窗的 NowPlayingOverlay。支援雙模式背景切換，並在缺乏內嵌歌詞時向 LRCLIB 自動補齊時間軸。
+            </p>
+            <p class="text-base text-[#9AA6A0] leading-relaxed">
+              遇到音軌與字幕些微不同步時，可直接以 ±0.5 秒按鈕即時微調偏移，或點擊任意歌詞行立即跳轉至該秒數。
+            </p>
+          </div>
+        </article>
+
+        <!-- Feature Split C: Multi-Source Search, iTunes Albums & Playlists -->
+        <article class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <h2 class="text-2xl md:text-4xl font-bold tracking-[-0.025em] text-white leading-tight">
+                多源單曲檢索、專輯封面探索與本機歌單
+              </h2>
+              <div class="relative shrink-0 mt-1">
+                <button id="source-info-btn" type="button" onclick="toggleSourcePopover()" onmouseenter="openSourcePopover()" onmouseleave="closeSourcePopover()" class="w-8 h-8 rounded-full border border-white/20 text-[#9AA6A0] hover:text-white hover:border-white/40 inline-flex items-center justify-center text-sm font-semibold min-h-[44px] min-w-[44px]" aria-label="音源可用性說明">
+                  ?
+                </button>
+                <div id="source-tooltip" class="tooltip-panel hidden md:block opacity-0 pointer-events-none translate-y-1 absolute right-0 top-12 w-72 p-4 rounded-xl bg-[#161D1A] border border-white/15 shadow-2xl text-sm text-[#D4DDD8] z-30">
+                  酷我、波點、千千（含 FLAC）、歌曲海與歌曲客已驗證可用；部分華語來源若受區域或版權限制，選擇器內會主動標示狀態提示。
+                </div>
+              </div>
+            </div>
+            <p class="text-base text-[#9AA6A0] leading-relaxed">
+              併發檢索支援 9 欄可縮放清單與三態排序，切換至「專輯」分頁可瀏覽 iTunes 專輯封面網格並展開整張曲目快速試聽。
+            </p>
+            <p class="text-base text-[#9AA6A0] leading-relaxed">
+              底部播放列愛心鍵可即時收藏至我的最愛與自訂歌單，所有歌單與偏好設定以本機 JSON 持久化保存。
+            </p>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl bg-[#0F1412] border border-white/[0.1] divide-y divide-white/[0.08]">
+              <div class="p-5 flex items-center justify-between gap-4">
+                <div>
+                  <div class="text-base font-medium text-white">9 欄可縮放曲目清單</div>
+                  <div class="text-sm text-[#9AA6A0] mt-1">支援三態排序、右鍵複製資訊與加入自訂歌單</div>
+                </div>
+                <span class="text-sm text-[#1DB954] shrink-0">多源併發</span>
+              </div>
+              <div class="p-5 flex items-center justify-between gap-4">
+                <div>
+                  <div class="text-base font-medium text-white">iTunes 專輯封面探索牆</div>
+                  <div class="text-sm text-[#9AA6A0] mt-1">依專輯整張展開完整曲目列表並串聯線上試聽</div>
+                </div>
+                <span class="text-sm text-white/80 shrink-0">封面網格</span>
+              </div>
+              <div class="p-5 flex items-center justify-between gap-4">
+                <div>
+                  <div class="text-base font-medium text-white">順序 / 單曲 / 隨機三態循環</div>
+                  <div class="text-sm text-[#9AA6A0] mt-1">進度拖曳即時預覽，並支援 ±10 秒快轉與倒轉</div>
+                </div>
+                <span class="text-sm text-white/80 shrink-0">即時Seek</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ACT 3: Interactive Keyboard Shortcuts Matrix -->
+    <section id="shortcuts" class="py-20 md:py-28 px-5 md:px-8 border-b border-white/[0.08]">
+      <div class="max-w-5xl mx-auto">
+        <div class="max-w-2xl">
+          <h2 class="text-2xl md:text-4xl font-bold tracking-[-0.025em] text-white">
+            可自訂的全域快捷鍵操作
+          </h2>
+          <p class="mt-3 text-base text-[#9AA6A0]">
+            內建 10 組預設快捷鍵並支援衝突偵測與按鍵錄製。點擊按鍵或直接於鍵盤按下組合鍵查看功能。
+          </p>
+        </div>
+
+        <div class="mt-8 p-4 rounded-xl bg-[#0F1412] border border-white/[0.1] flex items-center justify-between gap-4">
+          <span class="text-sm text-[#9AA6A0]">目前選取動作</span>
+          <span id="shortcut-feedback" class="text-base font-medium text-[#1DB954] tabular-nums">Space | 播放 / 暫停（非輸入框焦點時）</span>
+        </div>
+
+        <div id="shortcut-grid" class="mt-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          <button type="button" data-shortcut="Space" data-desc="播放 / 暫停（非輸入框焦點時）" onclick="triggerShortcut(this)" class="keycap-btn p-4 rounded-xl bg-[#0F1412] border border-white/[0.12] hover:border-white/30 text-left min-h-[84px] flex flex-col justify-between">
+            <kbd class="text-sm font-semibold text-white">Space</kbd>
+            <span class="text-sm text-[#9AA6A0]">播放 / 暫停</span>
+          </button>
+          <button type="button" data-shortcut="Left / Right" data-desc="倒轉 / 快轉 10 秒" onclick="triggerShortcut(this)" class="keycap-btn p-4 rounded-xl bg-[#0F1412] border border-white/[0.12] hover:border-white/30 text-left min-h-[84px] flex flex-col justify-between">
+            <kbd class="text-sm font-semibold text-white">← / →</kbd>
+            <span class="text-sm text-[#9AA6A0]">±10 秒尋址</span>
+          </button>
+          <button type="button" data-shortcut="Alt + Left / Right" data-desc="切換上一首 / 下一首曲目" onclick="triggerShortcut(this)" class="keycap-btn p-4 rounded-xl bg-[#0F1412] border border-white/[0.12] hover:border-white/30 text-left min-h-[84px] flex flex-col justify-between">
+            <kbd class="text-sm font-semibold text-white">Alt + ←/→</kbd>
+            <span class="text-sm text-[#9AA6A0]">上 / 下一首</span>
+          </button>
+          <button type="button" data-shortcut="Ctrl + L" data-desc="展開 / 收合動態歌詞舞台（Esc 收合）" onclick="triggerShortcut(this)" class="keycap-btn p-4 rounded-xl bg-[#0F1412] border border-white/[0.12] hover:border-white/30 text-left min-h-[84px] flex flex-col justify-between">
+            <kbd class="text-sm font-semibold text-white">Ctrl + L</kbd>
+            <span class="text-sm text-[#9AA6A0]">動態歌詞舞台</span>
+          </button>
+          <button type="button" data-shortcut="Ctrl + F" data-desc="立即聚焦至搜尋輸入框" onclick="triggerShortcut(this)" class="keycap-btn p-4 rounded-xl bg-[#0F1412] border border-white/[0.12] hover:border-white/30 text-left min-h-[84px] flex flex-col justify-between">
+            <kbd class="text-sm font-semibold text-white">Ctrl + F</kbd>
+            <span class="text-sm text-[#9AA6A0]">聚焦搜尋框</span>
+          </button>
+          <button type="button" data-shortcut="Ctrl + M" data-desc="一鍵切換靜音狀態" onclick="triggerShortcut(this)" class="keycap-btn p-4 rounded-xl bg-[#0F1412] border border-white/[0.12] hover:border-white/30 text-left min-h-[84px] flex flex-col justify-between">
+            <kbd class="text-sm font-semibold text-white">Ctrl + M</kbd>
+            <span class="text-sm text-[#9AA6A0]">靜音切換</span>
+          </button>
+          <button type="button" data-shortcut="Ctrl + Up / Down" data-desc="細緻調整系統輸出音量加 / 減" onclick="triggerShortcut(this)" class="keycap-btn p-4 rounded-xl bg-[#0F1412] border border-white/[0.12] hover:border-white/30 text-left min-h-[84px] flex flex-col justify-between col-span-2 sm:col-span-1">
+            <kbd class="text-sm font-semibold text-white">Ctrl + ↑/↓</kbd>
+            <span class="text-sm text-[#9AA6A0]">音量加 / 減</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 4: Quick Start & Underlying Adapter Context (20% Supporting Layer) -->
+    <section id="setup" class="py-20 md:py-28 px-5 md:px-8 border-b border-white/[0.08]">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 class="text-2xl md:text-4xl font-bold tracking-[-0.025em] text-white">
+              下載即用，或從原始碼建置
+            </h2>
+            <p class="mt-3 text-base text-[#9AA6A0]">
+              提供免安裝 Win64 可攜壓縮包，個人設定、歌單與工具皆獨立保存於同一目錄。
+            </p>
+          </div>
+
+          <!-- Connected Segmented Control -->
+          <div role="tablist" aria-label="安裝方式切換" class="inline-flex p-1 rounded-xl bg-white/[0.04] border border-white/[0.1]">
+            <button role="tab" aria-selected="true" id="setup-tab-portable" onclick="switchSetupMode('portable')" class="px-4 py-2 rounded-lg text-sm font-medium bg-white/15 text-white transition-colors duration-150 min-h-[40px]">
+              免安裝可攜版
+            </button>
+            <button role="tab" aria-selected="false" id="setup-tab-dev" onclick="switchSetupMode('dev')" class="px-4 py-2 rounded-lg text-sm font-medium text-[#9AA6A0] hover:text-white transition-colors duration-150 min-h-[40px]">
+              開發環境 (uv)
+            </button>
+          </div>
+        </div>
+
+        <!-- Portable Panel -->
+        <div id="setup-panel-portable" class="mt-8 rounded-2xl bg-[#0F1412] border border-white/[0.1] p-6 md:p-8 space-y-5">
+          <ol class="space-y-4 text-base text-[#D4DDD8]">
+            <li>1. 前往 GitHub Releases 下載 <span class="text-white font-medium">MusicDLPlayer-Portable-v0.2.0-win64.zip</span>。</li>
+            <li>2. 解壓縮至任意資料夾後，直接雙擊執行 <span class="text-white font-medium">MusicDLPlayer.exe</span>。</li>
+            <li>3. 所有設定 (<code class="text-white">config/</code>)、歌單、下載與工具皆集中於同目錄，可隨身攜帶。</li>
+          </ol>
+          <div class="pt-2">
+            <a href="https://github.com/AeschyJ/musicdl-player/releases/latest" target="_blank" rel="noopener" class="btn-primary px-5 py-3 rounded-xl bg-[#1DB954] text-[#080B0A] text-sm font-semibold inline-flex items-center gap-2 min-h-[44px]">
+              <span>前往 GitHub Releases 下載</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Dev Panel -->
+        <div id="setup-panel-dev" class="hidden mt-8 rounded-2xl bg-[#0F1412] border border-white/[0.1] p-6 md:p-8 space-y-4">
+          <div class="flex items-center justify-between gap-4">
+            <span class="text-sm text-[#9AA6A0]">需要 Python 3.11 至 3.13 與 uv 套件管理器</span>
+            <button id="copy-dev-btn" onclick="copyDevCommands()" class="px-3.5 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-sm text-white inline-flex items-center gap-2 transition-colors duration-150 min-h-[40px]">
+              <svg id="copy-icon-default" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <svg id="copy-icon-done" class="w-4 h-4 text-[#1DB954] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <span id="copy-btn-label">複製指令</span>
+            </button>
+          </div>
+          <pre id="dev-cmd-block" class="p-4 rounded-xl bg-black/50 border border-white/[0.08] text-sm text-[#E4ECE8] overflow-x-auto leading-relaxed"><code>uv sync
+.\run.bat gui
+.\run.bat doctor
+.\run.bat build --zip</code></pre>
+        </div>
+
+        <!-- Supporting 20%: Backend Streaming Adapter Explanation -->
+        <div class="mt-14 pt-10 border-t border-white/[0.08] grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          <div class="md:col-span-5">
+            <h3 class="text-lg font-semibold text-white">底層串流轉接與系統相容</h3>
+            <p class="mt-2 text-sm text-[#9AA6A0] leading-relaxed">
+              原套件聚焦於命令列下載，直接銜接桌面播放常遭遇 Range 跳轉受阻、跨網域標頭與多解碼後端差異。本專案以輕量本機轉接層補足前端體驗。
+            </p>
+          </div>
+          <div class="md:col-span-7 divide-y divide-white/[0.08] text-sm">
+            <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <span class="font-medium text-white">本機 Range 串流與封面代理</span>
+              <span class="text-[#9AA6A0]">支援拖曳尋址與自適應封面臨時快取（預設埠 8087）</span>
+            </div>
+            <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <span class="font-medium text-white">音訊輸出設備熱切換與解碼選擇</span>
+              <span class="text-[#9AA6A0]">即時切換耳機／DAC，支援 Auto、FFmpeg 與 WMF</span>
+            </div>
+            <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <span class="font-medium text-white">工具一鍵補齊與網路診斷</span>
+              <span class="text-[#9AA6A0]">程式內安裝 FFmpeg、Node.js、N_m3u8DL-RE 與 mp4decrypt</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 5: Roadmap & Footer -->
+    <section class="py-20 px-5 md:px-8">
+      <div class="max-w-5xl mx-auto">
+        <h2 class="text-2xl md:text-3xl font-bold tracking-[-0.02em] text-white">後續演進方向</h2>
+        <div class="mt-6 divide-y divide-white/[0.08]">
+          <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6">
+            <div class="md:col-span-4 text-base font-medium text-white">跨語言原生重構評估</div>
+            <div class="md:col-span-8 text-base text-[#9AA6A0]">評估以編譯型語言搭配桌面原生架構（Go Wails、C# Avalonia、Rust GPUI 或 Flutter）進一步縮減冷啟動時間、記憶體佔用與可攜包體積。</div>
+          </div>
+          <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6">
+            <div class="md:col-span-4 text-base font-medium text-white">離線偏好推薦與語意檢索</div>
+            <div class="md:col-span-8 text-base text-[#9AA6A0]">以本機播放紀錄建構隱私優先的相似曲目推薦與電台續播，並擴充可插拔語意搜歌與雙語歌詞翻譯。</div>
+          </div>
+          <div class="py-5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6">
+            <div class="md:col-span-4 text-base font-medium text-white">Windows SMTC 與標籤內嵌</div>
+            <div class="md:col-span-8 text-base text-[#9AA6A0]">串接系統媒體控制中心與鎖定畫面控制，並透過 Mutagen 於下載完成時自動內嵌封面與 LRC 歌詞標籤。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/[0.08] py-10 px-5 md:px-8 text-sm text-[#9AA6A0]">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <p>本專案僅供個人學習與音樂檢索研究使用，請遵守各音樂平台服務條款與著作權規範。</p>
+      <a href="../#music" class="text-white hover:text-[#1DB954] transition-colors duration-150 shrink-0">返回 AESCHY 中央展覽館</a>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Sheet for Source Notes -->
+  <div id="source-bottom-sheet" onclick="closeSourceBottomSheet()" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-end justify-center md:hidden">
+    <div onclick="event.stopPropagation()" class="w-full rounded-t-3xl p-5 pb-8 bg-[#121815] border-t border-white/15">
+      <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-base font-semibold text-white">音源可用性說明</span>
+        <button onclick="closeSourceBottomSheet()" class="p-2 text-[#9AA6A0] hover:text-white min-h-[44px] min-w-[44px]" aria-label="關閉說明">關閉</button>
+      </div>
+      <p class="text-sm text-[#D4DDD8] leading-relaxed">
+        酷我、波點、千千（含 FLAC）、歌曲海與歌曲客已驗證可用；部分華語來源若受區域 IP 或版權限制，來源選擇器內會主動標示狀態提示。
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const headerEl = document.getElementById('site-header');
+    window.addEventListener('scroll', () => {
+      headerEl.classList.toggle('is-scrolled', window.scrollY > 24);
+    }, { passive: true });
+
+    const STAGE_TRACKS = [
+      {
+        title: 'Midnight Raindrop (Fluent Mix)',
+        artist: 'Aeschy Sound Lab · FLAC 24-bit',
+        duration: '03:42',
+        current: '01:18',
+        progress: 35,
+        swatch: 'from-[#1DB954] to-[#0B3B24]',
+        accentBg: 'radial-gradient(80% 70% at 18% 20%, rgba(29, 185, 84, 0.24), transparent 65%), radial-gradient(65% 65% at 85% 30%, rgba(0, 120, 212, 0.22), transparent 65%), #0D1210',
+        overlayBg: 'radial-gradient(75% 75% at 25% 25%, rgba(29, 185, 84, 0.34), rgba(10, 14, 12, 0.92))',
+        lyrics: [
+          '霓虹倒影緩緩掠過潮濕的街道',
+          '音軌在視窗底部隨光影滑出',
+          '點擊這一行即可直接跳轉播放進度',
+          '每一段旋律都保留清澈層次'
+        ]
+      },
+      {
+        title: 'Kyoto Dusk Echoes',
+        artist: 'Kamogawa Quartet · 320 kbps',
+        duration: '04:15',
+        current: '01:52',
+        progress: 44,
+        swatch: 'from-[#0078D4] to-[#0D213B]',
+        accentBg: 'radial-gradient(80% 70% at 20% 25%, rgba(0, 120, 212, 0.28), transparent 65%), radial-gradient(60% 60% at 80% 35%, rgba(56, 189, 248, 0.16), transparent 65%), #0B1016',
+        overlayBg: 'radial-gradient(75% 75% at 25% 25%, rgba(0, 120, 212, 0.36), rgba(9, 13, 20, 0.92))',
+        lyrics: [
+          '鴨川傍晚的風聲吹散白日喧囂',
+          '遠處木格窗亮起溫暖微光',
+          'LRCLIB 自動補齊每一句時間軸',
+          '在柔和雲母材質間安靜停留'
+        ]
+      },
+      {
+        title: 'Amber Vinyl Session',
+        artist: 'Studio Nocturne · Lossless',
+        duration: '03:58',
+        current: '02:14',
+        progress: 56,
+        swatch: 'from-[#D97706] to-[#451A03]',
+        accentBg: 'radial-gradient(80% 70% at 20% 25%, rgba(217, 119, 6, 0.24), transparent 65%), radial-gradient(60% 60% at 80% 35%, rgba(245, 158, 11, 0.15), transparent 65%), #130F0B',
+        overlayBg: 'radial-gradient(75% 75% at 25% 25%, rgba(217, 119, 6, 0.32), rgba(16, 12, 8, 0.92))',
+        lyrics: [
+          '黑膠唱針輕輕落下木質桌面',
+          '琥珀色暖光映出低頻的呼吸感',
+          '調整 ±0.5s 偏移讓字句精準對拍',
+          '將喜歡的片段一鍵收進歌單'
+        ]
+      }
+    ];
+
+    let activeTrackIdx = 0;
+    let activeMaterial = 'blur';
+    let activeLyricIdx = 1;
+    let lyricOffset = 0.0;
+    let isPlaying = false;
+    let isFavorited = false;
+    let isOverlayOpen = false;
+
+    const MATERIAL_BACKGROUNDS = {
+      mica: 'linear-gradient(155deg, rgba(34, 42, 50, 0.96), rgba(18, 22, 27, 0.98))',
+      acrylic: 'linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(14, 18, 20, 0.92))',
+      aero: 'linear-gradient(160deg, rgba(0, 120, 212, 0.24), rgba(12, 18, 26, 0.95))'
+    };
+
+    const MATERIAL_LABELS = {
+      blur: '封面模糊',
+      mica: 'Mica',
+      acrylic: 'Acrylic',
+      aero: 'Aero'
+    };
+
+    function applyWindowMaterial() {
+      const win = document.getElementById('stage-window');
+      const track = STAGE_TRACKS[activeTrackIdx];
+      if (!win) return;
+      win.style.background = activeMaterial === 'blur' ? track.accentBg : MATERIAL_BACKGROUNDS[activeMaterial];
+      const readout = document.getElementById('stage-material-readout');
+      if (readout) readout.textContent = MATERIAL_LABELS[activeMaterial];
+    }
+
+    function setStageMaterial(mode) {
+      if (!MATERIAL_LABELS[mode]) return;
+      activeMaterial = mode;
+      ['blur', 'mica', 'acrylic', 'aero'].forEach((key) => {
+        const btn = document.getElementById(`mat-btn-${key}`);
+        if (!btn) return;
+        const active = key === mode;
+        btn.setAttribute('aria-selected', String(active));
+        btn.className = active
+          ? 'px-3.5 py-1.5 rounded-lg text-sm font-medium bg-white/15 text-white transition-colors duration-150 whitespace-nowrap min-h-[36px]'
+          : 'px-3.5 py-1.5 rounded-lg text-sm font-medium text-[#9AA6A0] hover:text-white transition-colors duration-150 whitespace-nowrap min-h-[36px]';
+      });
+      applyWindowMaterial();
+    }
+
+    function renderOverlayLyrics() {
+      const track = STAGE_TRACKS[activeTrackIdx];
+      const container = document.getElementById('overlay-lyrics-lines');
+      if (!container) return;
+      container.innerHTML = '';
+      track.lyrics.forEach((line, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          activeLyricIdx = idx;
+          const pct = Math.min(92, 18 + idx * 22);
+          document.getElementById('seek-range').value = String(pct);
+          handleSeekInput(pct);
+          renderOverlayLyrics();
+        };
+        const active = idx === activeLyricIdx;
+        btn.className = active
+          ? 'block w-full text-xl md:text-2xl font-semibold text-white transition-colors duration-150 cursor-pointer'
+          : 'block w-full text-base md:text-lg text-white/45 hover:text-white/80 transition-colors duration-150 cursor-pointer';
+        btn.textContent = line;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectTrack(idx) {
+      if (!STAGE_TRACKS[idx]) return;
+      activeTrackIdx = idx;
+      activeLyricIdx = 1;
+      const track = STAGE_TRACKS[idx];
+
+      document.querySelectorAll('.track-row').forEach((row, i) => {
+        row.classList.toggle('bg-white/[0.06]', i === idx);
+      });
+
+      const swatchBase = `rounded-lg bg-gradient-to-br ${track.swatch} shrink-0`;
+      const barSwatch = document.getElementById('bar-cover-swatch');
+      const ovSwatch = document.getElementById('overlay-cover-swatch');
+      if (barSwatch) barSwatch.className = `w-10 h-10 ${swatchBase}`;
+      if (ovSwatch) ovSwatch.className = `w-12 h-12 rounded-xl bg-gradient-to-br ${track.swatch} shrink-0 shadow-lg`;
+
+      document.getElementById('bar-title').textContent = track.title;
+      document.getElementById('bar-artist').textContent = track.artist.split(' · ')[0];
+      document.getElementById('overlay-title').textContent = track.title;
+      document.getElementById('overlay-artist').textContent = `${track.artist.split(' · ')[0]} · LRCLIB 同步歌詞`;
+      document.getElementById('time-current').textContent = track.current;
+      document.getElementById('time-total').textContent = track.duration;
+      document.getElementById('seek-range').value = String(track.progress);
+      document.getElementById('lyrics-overlay').style.background = track.overlayBg;
+
+      applyWindowMaterial();
+      renderOverlayLyrics();
+    }
+
+    function toggleOverlayLyrics(forceState) {
+      const overlay = document.getElementById('lyrics-overlay');
+      const label = document.getElementById('toggle-lyrics-label');
+      isOverlayOpen = typeof forceState === 'boolean' ? forceState : !isOverlayOpen;
+      overlay.classList.toggle('is-open', isOverlayOpen);
+      overlay.classList.toggle('is-closed', !isOverlayOpen);
+      if (label) {
+        label.textContent = isOverlayOpen ? '收合動態歌詞舞台 (Esc)' : '展開動態歌詞舞台 (Ctrl+L)';
+      }
+    }
+
+    function adjustLyricOffset(delta) {
+      lyricOffset = Math.round((lyricOffset + delta) * 10) / 10;
+      const sign = lyricOffset >= 0 ? '+' : '';
+      document.getElementById('lyric-offset-label').textContent = `${sign}${lyricOffset.toFixed(1)}s`;
+    }
+
+    function togglePlayback() {
+      isPlaying = !isPlaying;
+      document.getElementById('play-icon').classList.toggle('hidden', isPlaying);
+      document.getElementById('pause-icon').classList.toggle('hidden', !isPlaying);
+    }
+
+    function handleSeekInput(value) {
+      const totalSeconds = 222;
+      const current = Math.round((Number(value) / 100) * totalSeconds);
+      const mins = String(Math.floor(current / 60)).padStart(2, '0');
+      const secs = String(current % 60).padStart(2, '0');
+      document.getElementById('time-current').textContent = `${mins}:${secs}`;
+    }
+
+    function toggleFavorite() {
+      isFavorited = !isFavorited;
+      const btn = document.getElementById('fav-heart-btn');
+      const svg = btn.querySelector('svg');
+      if (svg) {
+        svg.setAttribute('fill', isFavorited ? '#1DB954' : 'none');
+        svg.setAttribute('stroke', isFavorited ? '#1DB954' : 'currentColor');
+      }
+    }
+
+    function switchSidebarView(activeKey) {
+      ['explore', 'albums', 'playlists'].forEach((key) => {
+        const el = document.getElementById(`nav-${key}`);
+        if (!el) return;
+        const active = key === activeKey;
+        el.className = active
+          ? 'w-full px-3 py-2.5 rounded-lg bg-white/10 text-white font-medium text-left flex items-center gap-2.5 transition-colors duration-150'
+          : 'w-full px-3 py-2.5 rounded-lg text-[#9AA6A0] hover:text-white hover:bg-white/[0.05] text-left flex items-center gap-2.5 transition-colors duration-150';
+      });
+    }
+
+    function triggerShortcut(btn) {
+      document.querySelectorAll('.keycap-btn').forEach((el) => el.classList.remove('is-pressed'));
+      btn.classList.add('is-pressed');
+      const key = btn.getAttribute('data-shortcut');
+      const desc = btn.getAttribute('data-desc');
+      document.getElementById('shortcut-feedback').textContent = `${key} | ${desc}`;
+      if (key === 'Ctrl + L') {
+        toggleOverlayLyrics();
+      } else if (key === 'Space') {
+        togglePlayback();
+      }
+    }
+
+    function switchSetupMode(mode) {
+      const isPortable = mode === 'portable';
+      document.getElementById('setup-panel-portable').classList.toggle('hidden', !isPortable);
+      document.getElementById('setup-panel-dev').classList.toggle('hidden', isPortable);
+
+      const tabPortable = document.getElementById('setup-tab-portable');
+      const tabDev = document.getElementById('setup-tab-dev');
+      tabPortable.setAttribute('aria-selected', String(isPortable));
+      tabDev.setAttribute('aria-selected', String(!isPortable));
+      tabPortable.className = isPortable
+        ? 'px-4 py-2 rounded-lg text-sm font-medium bg-white/15 text-white transition-colors duration-150 min-h-[40px]'
+        : 'px-4 py-2 rounded-lg text-sm font-medium text-[#9AA6A0] hover:text-white transition-colors duration-150 min-h-[40px]';
+      tabDev.className = !isPortable
+        ? 'px-4 py-2 rounded-lg text-sm font-medium bg-white/15 text-white transition-colors duration-150 min-h-[40px]'
+        : 'px-4 py-2 rounded-lg text-sm font-medium text-[#9AA6A0] hover:text-white transition-colors duration-150 min-h-[40px]';
+    }
+
+    let copyTimer = null;
+    function copyDevCommands() {
+      const text = document.getElementById('dev-cmd-block').textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      document.getElementById('copy-icon-default').classList.add('hidden');
+      document.getElementById('copy-icon-done').classList.remove('hidden');
+      document.getElementById('copy-btn-label').textContent = '已複製';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        document.getElementById('copy-icon-default').classList.remove('hidden');
+        document.getElementById('copy-icon-done').classList.add('hidden');
+        document.getElementById('copy-btn-label').textContent = '複製指令';
+      }, 1500);
+    }
+
+    function openSourcePopover() {
+      const tip = document.getElementById('source-tooltip');
+      if (tip) {
+        tip.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-1');
+      }
+    }
+
+    function closeSourcePopover() {
+      const tip = document.getElementById('source-tooltip');
+      if (tip) {
+        tip.classList.add('opacity-0', 'pointer-events-none', 'translate-y-1');
+      }
+    }
+
+    function toggleSourcePopover() {
+      if (window.innerWidth < 768) {
+        document.getElementById('source-bottom-sheet').classList.remove('hidden');
+      } else {
+        const tip = document.getElementById('source-tooltip');
+        if (tip.classList.contains('opacity-0')) {
+          openSourcePopover();
+        } else {
+          closeSourcePopover();
+        }
+      }
+    }
+
+    function closeSourceBottomSheet() {
+      document.getElementById('source-bottom-sheet').classList.add('hidden');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOverlayOpen) {
+        toggleOverlayLyrics(false);
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        toggleOverlayLyrics();
+      }
+    });
+
+    renderOverlayLyrics();
+  </script>
+
+  <script src="./portal-pill.js" data-target="../#music" data-label="AESCHY Hub" data-position="bottom-right" data-theme="dark"></script>
+</body>
+</html>
